@@ -774,39 +774,31 @@
         function afegirJugador(tipus) { afegirFilaJugador(tipus, '', '', null); }
         
         // FUNCIÓN MEJORADA PARA SOPORTAR LAS NUEVAS CARPETAS DE FOTOS
-        function afegirFilaJugador(tipus, dorsal, nom, foto, equipoNombreOpcional) {
+function afegirFilaJugador(tipus, dorsal, nom, foto, equipoNombreOpcional) {
     var container = document.getElementById('jugadors' + (tipus === 'local' ? 'Local' : 'Visitant'));
     var row = document.createElement('div'); row.className = 'player-row'; row.dataset.tipus = tipus;
-    
-    // Si no nos pasan el equipo, usamos la global (para borradores) o vacío (para filas nuevas)
     var equipoNombre = equipoNombreOpcional || (tipus === 'local' ? equipoActualLocal : equipoActualVisitant) || '';
-    
     var fotoHtml = '';
     if (foto && equipoNombre) {
-    // Mapeo robusto: normalizamos el nombre para comparar sin importar mayúsculas/acentos
-    var nombreNormalizado = equipoNombre.toLowerCase()
-        .normalize('NFD').replace(/[\u0300-\u036f]/g, '')  // quita tildes
-        .replace(/[^a-z0-9]/g, '');  // quita todo lo que no sea letra o número
-    
-    var mapaCarpetas = {
-        'cfcerdanyola': 'CF-Cerdanyola',
-        'cfcanparellada': 'CF-Can-Parellada',
-        'avripollet': 'AV-Ripollet',
-        'cebiguesiriells': 'CE-Bigues'
-    };
-    
-    var carpeta = mapaCarpetas[nombreNormalizado];
-    
-    // DEBUG: para ver qué está llegando (puedes borrarlo después)
-    console.log('Equipo:', equipoNombre, '| Normalizado:', nombreNormalizado, '| Carpeta:', carpeta);
-    
-    if (carpeta) {
-        fotoHtml = '<img src="https://raw.githubusercontent.com/CarlosSD12345/liga-pruebas/main/fotos-jugadores/' + carpeta + '/' + encodeURIComponent(foto) + '" class="player-foto" onerror="this.style.display=\'none\'">';
-    } else {
-        console.error('❌ No se encontró carpeta para el equipo:', equipoNombre);
+        var nombreNormalizado = equipoNombre.toLowerCase()
+            .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+            .replace(/[^a-z0-9]/g, '');
+        var mapaCarpetas = {
+            'cfcerdanyola': 'CF-Cerdanyola',
+            'cfcanparellada': 'CF-Can-Parellada',
+            'avripollet': 'AV-Ripollet',
+            'cebiguesiriells': 'CE-Bigues',
+            'efbpalausolitaiplegamans': 'P-Plegamans',
+            'cfbarbera': 'CF-Barbera',
+            'uecanovelles': 'UE-Canovelles',
+            'cfsantfeliudecodines': 'CF-SantFeliu',
+            'udagramanet': 'UDA-Gramanet'
+        };
+        var carpeta = mapaCarpetas[nombreNormalizado];
+        if (carpeta) {
+            fotoHtml = '<img src="https://raw.githubusercontent.com/CarlosSD12345/liga-pruebas/main/fotos-jugadores/' + carpeta + '/' + encodeURIComponent(String(foto).trim()) + '" class="player-foto" onerror="this.style.display=\'none\'">';
+        }
     }
-}
-    
     row.innerHTML = '<input type="number" placeholder="NUM" value="' + (dorsal || '') + '" class="player-dorsal"><input type="text" placeholder="DNI" class="player-dni"><div class="player-nom-container">' + fotoHtml + '<input type="text" placeholder="NOM" value="' + (nom || '') + '" class="player-nom"></div><div class="player-actions"><div class="gol-group"><label>⚽ Gols:</label><input type="number" class="player-gols" min="0" max="20" value="0" placeholder="0"></div><div class="toggle-titular-suplent"><button type="button" class="btn-titular" onclick="marcarTitular(this)">Titular</button><button type="button" class="btn-suplent" onclick="marcarSuplent(this)">Suplent</button></div></div><div class="targetes-section"><label class="targetes-label">🟨 AMONESTACIONS:</label><div class="targetes-list"></div><button type="button" class="btn-add-targeta" onclick="afegirTargeta(this)">+ Afegir targeta</button></div>';
     container.appendChild(row);
 }
